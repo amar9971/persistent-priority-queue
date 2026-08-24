@@ -1,0 +1,47 @@
+{% if message %}<div class="msg ok">{{ message }}</div>{% endif %}
+{% if error %}<div class="msg err">{{ error }}</div>{% endif %}
+
+<div class="panel">
+    <h2>Current Queue <span class="count-pill">({{ count }} item{{ count|pluralize }})</span></h2>
+
+    {% if is_empty %}
+        <p class="empty">Queue is empty — is_empty() == True</p>
+    {% else %}
+        <table>
+            <thead>
+                <tr>
+                    <th>value</th>
+                    <th>priority</th>
+                    <th>id</th>
+                    <th>update</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr class="{% if forloop.first %}min-row{% elif forloop.last %}max-row{% endif %}">
+                    <td>
+                        {{ item.value }}
+                        {% if forloop.first %}<span class="badge min">MIN</span>{% endif %}
+                        {% if forloop.last and not forloop.first %}<span class="badge max">MAX</span>{% endif %}
+                    </td>
+                    <td>{{ item.priority }}</td>
+                    <td class="id-cell">{{ item.id|slice:":8" }}…</td>
+                    <td>
+                        <form class="row-actions" hx-post="{% url 'pq_ui:update' item.id %}" hx-target="#board" hx-swap="innerHTML">
+                            <input type="number" step="any" name="priority" placeholder="new priority">
+                            <input type="text" name="value" placeholder="new value">
+                            <button type="submit">update</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form hx-post="{% url 'pq_ui:delete' item.id %}" hx-target="#board" hx-swap="innerHTML">
+                            <button type="submit" class="danger">delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</div>

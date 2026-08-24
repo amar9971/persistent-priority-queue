@@ -1,0 +1,6 @@
+
+# Required only to run the optional Django + HTMX demo UI:
+django>=4.2,<6.0
+
+# Required only if you choose to use PostgresStorage instead of FileStorage:
+psycopg2-binary>=2.9

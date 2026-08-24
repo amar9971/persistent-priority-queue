@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Persistent Priority Queue — Demo</title>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <style>
+        :root {
+            --bg: #0f1115;
+            --panel: #171a21;
+            --border: #2a2f3a;
+            --text: #e7e9ee;
+            --muted: #9aa3b2;
+            --accent: #5b8cff;
+            --accent-2: #ff7a5b;
+            --ok: #35c98a;
+            --err: #ff5b6e;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 2.5rem 1.5rem;
+        }
+        .wrap { max-width: 860px; margin: 0 auto; }
+        h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+        .sub { color: var(--muted); margin-top: 0; margin-bottom: 1.75rem; font-size: 0.92rem; }
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+        .panel h2 { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 0.9rem; }
+        form.inline { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+        input[type=text], input[type=number] {
+            background: #0f1115;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.5rem 0.7rem;
+            border-radius: 6px;
+            font-size: 0.92rem;
+        }
+        input[type=text] { flex: 1; min-width: 160px; }
+        input[type=number] { width: 110px; }
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.5rem 0.9rem;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+        button.secondary { background: var(--accent-2); }
+        button.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+        button.danger { background: var(--err); }
+        button:hover { filter: brightness(1.08); }
+        .btn-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+        table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+        th, td { text-align: left; padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        th { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.04em; }
+        tr.min-row td:first-child { color: var(--ok); font-weight: 600; }
+        tr.max-row td:first-child { color: var(--accent-2); font-weight: 600; }
+        .badge { display: inline-block; padding: 0.1rem 0.45rem; border-radius: 999px; font-size: 0.68rem; margin-left: 0.4rem; }
+        .badge.min { background: rgba(53,201,138,0.15); color: var(--ok); }
+        .badge.max { background: rgba(255,122,91,0.15); color: var(--accent-2); }
+        .msg { padding: 0.6rem 0.8rem; border-radius: 6px; font-size: 0.85rem; margin-bottom: 0.9rem; }
+        .msg.ok { background: rgba(53,201,138,0.12); color: var(--ok); }
+        .msg.err { background: rgba(255,91,110,0.12); color: var(--err); }
+        .empty { color: var(--muted); font-style: italic; padding: 0.8rem 0; }
+        .id-cell { color: var(--muted); font-family: ui-monospace, monospace; font-size: 0.78rem; }
+        .row-actions { display: flex; gap: 0.4rem; align-items: center; }
+        .row-actions input { width: 90px; padding: 0.35rem 0.5rem; font-size: 0.8rem; }
+        .row-actions button { padding: 0.35rem 0.6rem; font-size: 0.78rem; }
+        .count-pill { color: var(--muted); font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1>Persistent Priority Queue</h1>
+    <p class="sub">Demo UI over <code>module.PersistentPriorityQueue</code> — a min-max heap, persisted to a JSON file after every mutation. Restart the server and the queue is still here.</p>
+
+    <div class="panel">
+        <h2>Insert</h2>
+        <form class="inline" hx-post="{% url 'pq_ui:insert' %}" hx-target="#board" hx-swap="innerHTML">
+            <input type="text" name="value" placeholder="value (e.g. 'ship order #42')" required>
+            <input type="number" step="any" name="priority" placeholder="priority" required>
+            <button type="submit">Insert</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h2>Operations</h2>
+        <div class="btn-row">
+            <button hx-post="{% url 'pq_ui:extract_min' %}" hx-target="#board" hx-swap="innerHTML">extract_min()</button>
+            <button class="secondary" hx-post="{% url 'pq_ui:extract_max' %}" hx-target="#board" hx-swap="innerHTML">extract_max()</button>
+            <button class="ghost" hx-get="{% url 'pq_ui:peek' 'min' %}" hx-target="#board" hx-swap="innerHTML">peek(min)</button>
+            <button class="ghost" hx-get="{% url 'pq_ui:peek' 'max' %}" hx-target="#board" hx-swap="innerHTML">peek(max)</button>
+        </div>
+    </div>
+
+    <div id="board">
+        {% include "pq_ui/_queue_table.html" %}
+    </div>
+</div>
+</body>
+</html>
